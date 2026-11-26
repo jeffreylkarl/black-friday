@@ -115,14 +115,22 @@
                         <div class="time-grid">
                             <div class="code-embed-bf w-embed w-script">
                                 <script>
-                                    // Set the date we're counting down to, the time in PST
-                                    const countDownDate = new Date(
+                                    // Set the date we're counting down to (CET)
+                                    const campaignEnd = new Date(
                                         "November 2, 2026 23:59:59 UTC+01:00",
-                                    );
-                                    // Update the count down every 1 second
+                                    ).getTime();
+                                    // Portfolio demo: once the real campaign has ended, count down a
+                                    // repeating 3-day window instead, so the page never shows negative time.
+                                    const DEMO_WINDOW = 3 * 24 * 60 * 60 * 1000;
+                                    function currentTarget(now) {
+                                        if (now < campaignEnd) return campaignEnd;
+                                        return now - ((now - campaignEnd) % DEMO_WINDOW) + DEMO_WINDOW;
+                                    }
+                                    // Update the count down every half second
                                     const x = setInterval(function () {
                                         // Get today's date and time
                                         const now = new Date().getTime();
+                                        const countDownDate = currentTarget(now);
                                         // Find the distance between now and the count down date
                                         const distance = countDownDate - now;
                                         // Time calculations for days, hours, minutes and seconds and use minimumInteger to make sure all elements have 2 digits
@@ -162,6 +170,8 @@
                                             "seconds",
                                         ).innerHTML = seconds;
                                         // If the count down is finished, remove the countdown element and copy, remove a combo class to reveal launch message
+                                        // (With the rolling demo window above, distance never goes negative;
+                                        // the guards below keep this safe if the elements are absent.)
                                         if (distance < 0) {
                                             clearInterval(x);
                                             const itsTime =
@@ -170,8 +180,8 @@
                                                 );
                                             const timeWrapper =
                                                 document.getElementById("gone");
-                                            timeWrapper.remove();
-                                            itsTime.classList.remove("itshere");
+                                            if (timeWrapper) timeWrapper.remove();
+                                            if (itsTime) itsTime.classList.remove("itshere");
                                         }
                                     }, 500);
                                 </script>
